@@ -1,48 +1,692 @@
 <!DOCTYPE html>
 <html lang="ru">
-	<head>
-		<meta charset="UTF-8">
-			<meta name="viewport" content="width=device-width, initial-scale=1.0">
-				<title>Цифровая Бездна</title>
-				<link rel="stylesheet" href="style.css">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вестник Р'Льеха — Хроники глубин</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --abyss-bg: #080f12;
+      --paper-bg: #0f1b1f;
+      --card-bg: #132227;
+      --ink-primary: #cfc9b8;
+      --ink-secondary: #86999e;
+      --brass-gold: #a88f59;
+      --eldritch-teal: #3e8e82;
+      --border-main: #263d42;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--abyss-bg);
+      background-image: radial-gradient(circle at 50% 0%, #13272e 0%, #080f12 75%);
+      color: var(--ink-primary);
+      font-family: 'Lora', Georgia, serif;
+      line-height: 1.65;
+      padding: 24px 12px;
+      min-height: 100vh;
+    }
+
+    .newspaper-sheet {
+      max-width: 1220px;
+      margin: 0 auto;
+      background-color: var(--paper-bg);
+      border: 1px solid var(--brass-gold);
+      outline: 4px solid var(--paper-bg);
+      box-shadow: 0 0 0 5px var(--border-main), 0 20px 50px rgba(0, 0, 0, 0.9);
+      padding: 30px 35px;
+      position: relative;
+    }
+
+    header {
+      text-align: center;
+      border-bottom: 3px double var(--brass-gold);
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+
+    .header-ornament {
+      color: var(--brass-gold);
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 3.3rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+      line-height: 1.1;
+    }
+
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-main);
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      font-style: italic;
+    }
+
+    .date-slider {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-main);
+      padding: 10px 18px;
+      margin-bottom: 28px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--brass-gold);
+      border: 1px solid var(--brass-gold);
+      padding: 6px 16px;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background-color: var(--brass-gold);
+      color: var(--abyss-bg);
+    }
+
+    .nav-btn:disabled {
+      border-color: #26383d;
+      color: #465b61;
+      cursor: not-allowed;
+    }
+
+    .issue-title-wrap {
+      text-align: center;
+    }
+
+    .issue-date {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .today-badge {
+      display: inline-block;
+      margin-left: 10px;
+      padding: 2px 8px;
+      font-family: 'Lora', serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      background-color: var(--eldritch-teal);
+      color: #071214;
+      font-weight: 600;
+      border-radius: 2px;
+      vertical-align: middle;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr 295px;
+      gap: 28px;
+      padding-bottom: 28px;
+      margin-bottom: 28px;
+      border-bottom: 3px double var(--brass-gold);
+    }
+
+    .section-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--brass-gold);
+      border-bottom: 1px solid var(--border-main);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .weather-panel {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-main);
+      padding: 18px;
+    }
+
+    .weather-row {
+      margin-bottom: 12px;
+      border-bottom: 1px dotted #22363b;
+      padding-bottom: 8px;
+    }
+
+    .weather-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .weather-label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--ink-secondary);
+    }
+
+    .weather-val {
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .weather-note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-main);
+      font-size: 0.88rem;
+      font-style: italic;
+      color: var(--ink-secondary);
+    }
+
+    .lead-article {
+      border-left: 1px solid var(--border-main);
+      border-right: 1px solid var(--border-main);
+      padding: 0 28px;
+    }
+
+    .rubric-tag {
+      display: block;
+      text-align: center;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--eldritch-teal);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .lead-article h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.15rem;
+      line-height: 1.22;
+      text-align: center;
+      margin-bottom: 12px;
+      color: var(--ink-primary);
+    }
+
+    .lead-subtitle {
+      font-size: 1.05rem;
+      font-style: italic;
+      text-align: center;
+      color: var(--ink-secondary);
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-main);
+    }
+
+    .lead-body {
+      font-size: 1.02rem;
+      text-align: justify;
+    }
+
+    .lead-body::first-letter {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.4rem;
+      float: left;
+      line-height: 0.82;
+      padding-right: 10px;
+      padding-top: 4px;
+      color: var(--brass-gold);
+    }
+        .altar-panel {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-main);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .altar-intro {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    .altar-input {
+      width: 100%;
+      height: 135px;
+      background-color: #0b1417;
+      border: 1px solid var(--border-main);
+      color: var(--ink-primary);
+      font-family: 'Lora', serif;
+      font-size: 0.92rem;
+      padding: 10px;
+      resize: vertical;
+      margin-bottom: 12px;
+      transition: opacity 0.5s ease, border-color 0.3s ease;
+    }
+
+    .altar-input:focus {
+      outline: none;
+      border-color: var(--eldritch-teal);
+    }
+
+    .altar-input.dissolving {
+      opacity: 0.15;
+    }
+
+    .altar-btn {
+      background-color: #183636;
+      color: var(--ink-primary);
+      border: 1px solid var(--eldritch-teal);
+      padding: 9px 14px;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .altar-btn:hover {
+      background-color: var(--eldritch-teal);
+      color: #071214;
+      font-weight: 700;
+    }
+
+    .altar-reply {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-main);
+      font-size: 0.88rem;
+      font-style: italic;
+      color: var(--brass-gold);
+      min-height: 48px;
+    }
+
+    .secondary-table {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .sec-col {
+      padding-right: 20px;
+      border-right: 1px solid var(--border-main);
+    }
+
+    .sec-col:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .sec-cat {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--brass-gold);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .sec-col h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.22rem;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      color: var(--ink-primary);
+    }
+
+    .sec-col p {
+      font-size: 0.93rem;
+      color: var(--ink-secondary);
+      text-align: justify;
+    }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-main);
+      text-align: center;
+      font-size: 0.8rem;
+      color: #5b7075;
+    }
+
+    .donate-wrap {
+      margin-top: 12px;
+    }
+
+    .donate-link {
+      display: inline-block;
+      color: var(--brass-gold);
+      text-decoration: none;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.5px;
+      padding: 5px 14px;
+      border: 1px solid var(--border-main);
+      background-color: var(--card-bg);
+      transition: all 0.25s ease;
+    }
+
+    .donate-link:hover {
+      border-color: var(--brass-gold);
+      background-color: #192c32;
+      color: var(--ink-primary);
+    }
+
+
+    @media (max-width: 960px) {
+      body {
+        padding: 8px 4px;
+        overflow-x: hidden;
+      }
+
+      .newspaper-sheet {
+        padding: 16px 12px;
+        outline: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+        width: 100%;
+      }
+
+      h1 {
+        font-size: 1.75rem;
+        letter-spacing: 1px;
+        word-wrap: break-word;
+      }
+
+      .header-ornament {
+        font-size: 0.78rem;
+        letter-spacing: 1px;
+      }
+
+      .header-meta {
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.8rem;
+      }
+
+      /* Адаптация переключателя дней под узкий экран */
+      .date-slider {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px;
+        justify-content: center;
+      }
+
+      .issue-title-wrap {
+        order: -1;
+        width: 100%;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed var(--border-main);
+      }
+
+      .issue-date {
+        font-size: 1rem;
+      }
+
+      .nav-btn {
+        flex: 1;
+        padding: 8px 6px;
+        font-size: 0.82rem;
+        text-align: center;
+      }
+
+      /* Сетка в одну колонку */
+      .main-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding-bottom: 18px;
+        margin-bottom: 18px;
+      }
+
+      .lead-article {
+        order: -1; /* На телефоне главная новость идёт первой, сразу под датой */
+        border-left: none;
+        border-right: none;
+        border-top: 1px solid var(--border-main);
+        border-bottom: 1px solid var(--border-main);
+        padding: 18px 0;
+      }
+
+      .lead-article h2 {
+        font-size: 1.5rem;
+        word-wrap: break-word;
+      }
+
+      .lead-subtitle {
+        font-size: 0.95rem;
+      }
+
+      .lead-body {
+        font-size: 0.96rem;
+        text-align: left; /* На узких экранах выравнивание по левому краю читается без дыр между словами */
+      }
+
+      .weather-panel,
+      .altar-panel {
+        padding: 14px;
+      }
+
+      .secondary-table {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .sec-col {
+        border-right: none;
+        border-bottom: 1px solid var(--border-main);
+        padding-bottom: 14px;
+        padding-right: 0;
+      }
+
+      .sec-col:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .sec-col h3 {
+        font-size: 1.12rem;
+      }
+
+      .sec-col p {
+        text-align: left;
+      }
+    }
+  </style>
 </head>
-	<body>
+<body>
 
-		<div class="void-container">
-			<!-- Декоративные анимированные слои бездны под интерфейсом -->
-			<div class="void-bg-glow"></div>
-			<div class="void-mist"></div>
-			<div id="vortex"></div>
+<div class="newspaper-sheet">
+  <header>
+    <div class="header-ornament">❧ Издаётся с незапамятных эпох ❧</div>
+    <h1>Вестник Р'Льеха</h1>
+    <div class="header-meta">
+      <span>Координаты: 47°09′ ю. ш. 126°43′ з. д.</span>
+      <span>Официальная типография затонувшего города </span>
+      <span>Цена: 1 грамм кровавого золота</span>
+    </div>
+  </header>
 
-			<!-- Рабочая зона интерфейса -->
-			<div id="interface" class="interface-wrapper">
-				<h1 class="title">Оставь это здесь</h1>
-				<p class="subtitle">Напиши всё, что тебя злит, обижает или тревожит. Выплесни гнев без цензуры. Бездна уничтожит это навсегда.</p>
+  <nav class="date-slider">
+    <button id="prevBtn" class="nav-btn">&larr; Предыдущий цикл</button>
+    <div class="issue-title-wrap">
+      <span id="issueDate" class="issue-date">Загрузка хроники...</span>
+      <span id="todayBadge" class="today-badge" style="display: none;">Сегодня</span>
+    </div>
+    <button id="nextBtn" class="nav-btn" disabled>Следующий цикл &rarr;</button>
+  </nav>
 
-				<div class="input-area">
-					<textarea id="void-input" placeholder="Начни писать сюда... Тебя никто не услышит и не осудит." maxlength="2000"></textarea>
-				</div>
+  <main class="main-grid">
+    <aside class="weather-panel">
+      <h3 class="section-heading">Сводка глубин</h3>
+      <div class="weather-row">
+        <span class="weather-label">Температура воды</span>
+        <span class="weather-val" id="wTemp">—</span>
+      </div>
+      <div class="weather-row">
+        <span class="weather-label">Давление толщ</span>
+        <span class="weather-val" id="wPressure">—</span>
+      </div>
+      <div class="weather-row">
+        <span class="weather-label">Подводные течения</span>
+        <span class="weather-val" id="wCurrents">—</span>
+      </div>
+      <div class="weather-row">
+        <span class="weather-label">Положение звёзд</span>
+        <span class="weather-val" id="wStars">—</span>
+      </div>
+      <div class="weather-note" id="wForecast">—</div>
+    </aside>
 
-				<!-- ОБНОВЛЕННЫЙ БЛОК: Кнопка монетки сдвинута вправо и покрашена в серебро -->
-				<div class="actions" style="display: flex; gap: 36px; justify-content: center; align-items: center;">
-					<button id="btn-drop" class="btn-void">Отправить в бездну</button>
+    <article class="lead-article">
+      <span class="rubric-tag" id="mCategory">—</span>
+      <h2 id="mTitle">—</h2>
+      <div class="lead-subtitle" id="mSubtitle">—</div>
+      <div class="lead-body" id="mText">—</div>
+    </article>
 
-					<!-- Серебряная кнопка-монетка для доната -->
-					<a href="https://pay.cloudtips.ru/p/7faedec5" target="_blank" class="btn-void" style="text-decoration: none; padding: 14px 20px; display: flex; align-items: center; justify-content: center;" title="Бросить монету на развитие Бездны">
-						<span style="font-size: 1.2rem; filter: grayscale(1) brightness(1.2); display: inline-block;">🪙</span>
-					</a>
-				</div>
-			</div>
+    <aside class="altar-panel">
+      <h3 class="section-heading">Алтарь прошений</h3>
+      <p class="altar-intro">
+        Направьте жалобу, проклятие или обращение Великому Ктулху, Верховному Жрецу Древних. Написанное не сохраняется в смертных архивах и бесследно растворяется в бездне.
+      </p>
+      <textarea id="prayerInput" class="altar-input" placeholder="О Великий Спящий, ниспошли неевклидову мигрень на соседа сверху..."></textarea>
+      <button id="sendPrayerBtn" class="altar-btn">Отправить в пучину</button>
+      <div id="prayerResponse" class="altar-reply"></div>
+    </aside>
+  </main>
 
-			<!-- Финальный отклик Бездны -->
-			<div id="void-response" class="void-response-text hidden">Бездна принимает это</div>
-		</div>
+  <section id="secondaryGrid" class="secondary-table"></section>
 
-		<!-- НОВЫЙ БЛОК: Ссылка на отдельную страницу -->
-		<footer style="position: absolute; bottom: 20px; width: 100%; text-align: center; z-index: 100;">
-			<a href="privacy.html" style="font-size: 0.8rem; color: #334155; text-decoration: none; letter-spacing: 0.05em; transition: color 0.3s ease;" onmouseover="this.style.color='#64748b'" onmouseout="this.style.color='#334155'">Конфиденциальность и информация</a>
-		</footer>
+  <footer>
+    <div>Типография при Центральном склепе Р'Льеха • Никакие данные читателей не собираются и не хранятся в земных реестрах.</div>
+    <div class="donate-wrap">
+      <a href="https://pay.cloudtips.ru/p/7faedec5" target="_blank" rel="noopener noreferrer" class="donate-link">
+        &#10087; Пожертвовать монету на чернила для типографии
+      </a>
+    </div>
+  </footer>
 
-		<script src="app.js"></script>
-	</body>
+</div>
+<script src="news.js"></script>
+<script>
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  const todayISO = getTodayISO();
+
+  let availableIssues = NEWSPAPER_DATA
+    .filter(item => item.date <= todayISO)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (availableIssues.length === 0 && NEWSPAPER_DATA.length > 0) {
+    availableIssues = [NEWSPAPER_DATA[0]];
+  }
+
+  let currentIndex = availableIssues.length - 1;
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function renderIssue(index) {
+    const issue = availableIssues[index];
+    if (!issue) return;
+
+    document.getElementById('issueDate').textContent = issue.displayDate;
+    const badge = document.getElementById('todayBadge');
+    badge.style.display = (issue.date === todayISO) ? 'inline-block' : 'none';
+
+    document.getElementById('wTemp').textContent = issue.weather.temp;
+    document.getElementById('wPressure').textContent = issue.weather.pressure;
+    document.getElementById('wCurrents').textContent = issue.weather.currents;
+    document.getElementById('wStars').textContent = issue.weather.stars;
+    document.getElementById('wForecast').textContent = issue.weather.forecast;
+
+    document.getElementById('mCategory').textContent = issue.mainNews.category;
+    document.getElementById('mTitle').textContent = issue.mainNews.title;
+    document.getElementById('mSubtitle').textContent = issue.mainNews.subtitle;
+    document.getElementById('mText').textContent = issue.mainNews.text;
+
+    const secGrid = document.getElementById('secondaryGrid');
+    secGrid.innerHTML = '';
+    issue.secondaryNews.forEach(news => {
+      const col = document.createElement('div');
+      col.className = 'sec-col';
+      col.innerHTML = `
+        <span class="sec-cat">${news.category}</span>
+        <h3>${news.title}</h3>
+        <p>${news.text}</p>
+      `;
+      secGrid.appendChild(col);
+    });
+
+    prevBtn.disabled = (index <= 0);
+    nextBtn.disabled = (index >= availableIssues.length - 1);
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderIssue(currentIndex);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (currentIndex < availableIssues.length - 1) {
+      currentIndex++;
+      renderIssue(currentIndex);
+    }
+  });
+
+  const responses = [
+    "Из глубин донёсся глухой одобрительный гул. Ваше прошение ушло в сны Верховного Жреца.",
+    "Чернила растворились в ледяной воде. Великий Ктулху ворочается во сне — жди знамений.",
+    "Дежурный шоггот высек ваше обращение на базальтовой плите и тут же её поглотил. Принято.",
+    "Звёзды пока не сошлись, но ваше обращение добавлено в реестр ближайшего пробуждения.",
+    "Со дна бездны поднялись тёмные пузыри. Считайте, что вас услышали."
+  ];
+
+  document.getElementById('sendPrayerBtn').addEventListener('click', () => {
+    const input = document.getElementById('prayerInput');
+    const respBox = document.getElementById('prayerResponse');
+    const text = input.value.trim();
+
+    if (!text) {
+      respBox.textContent = "Бездна не принимает пустоту. Начертайте хотя бы несколько слов.";
+      return;
+    }
+
+    input.classList.add('dissolving');
+    setTimeout(() => {
+      input.value = '';
+      input.classList.remove('dissolving');
+      const reply = responses[Math.floor(Math.random() * responses.length)];
+      respBox.textContent = reply;
+    }, 450);
+  });
+
+  renderIssue(currentIndex);
+</script>
+</body>
 </html>
